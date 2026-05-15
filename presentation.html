@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northwind Logistics — Code Modernization</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #161922;
+    --text: #e6e8ef;
+    --muted: #8a93a6;
+    --accent: #7dd3fc;
+    --accent-2: #fbbf24;
+    --border: #232838;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .deck {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 64px 96px;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1000px;
+    animation: fade 0.25s ease;
+  }
+
+  .slide.active { display: block; }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-size: 56px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: 40px;
+    font-weight: 600;
+    margin: 0 0 32px;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 22px;
+    color: var(--muted);
+    margin-bottom: 0;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    font-size: 22px;
+    line-height: 1.55;
+    padding: 10px 0 10px 28px;
+    position: relative;
+    color: var(--text);
+  }
+
+  li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    color: var(--accent);
+  }
+
+  li ul {
+    margin-top: 6px;
+  }
+
+  li ul li {
+    font-size: 19px;
+    color: var(--muted);
+  }
+
+  li ul li::before {
+    content: "·";
+    color: var(--muted);
+    font-size: 24px;
+    top: 4px;
+  }
+
+  pre.diagram {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    font-family: "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .diagram .label { color: var(--accent-2); }
+  .diagram .accent { color: var(--accent); }
+  .diagram .muted { color: var(--muted); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .col-label {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* nav */
+  .nav {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .nav button {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .nav button:hover:not(:disabled) {
+    background: var(--accent);
+    color: #0b0e13;
+    border-color: var(--accent);
+  }
+
+  .nav button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .counter {
+    font-size: 14px;
+    color: var(--muted);
+    min-width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .title-slide {
+    text-align: center;
+  }
+
+  .title-slide h1 {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 72px;
+    margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- 1 -->
+  <section class="slide active title-slide">
+    <h1>Northwind Logistics<br>Code Modernization</h1>
+    <p class="subtitle">Hackathon Submission &nbsp;|&nbsp; Team Northwind</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <span class="badge">01 — Context</span>
+    <h2>The Problem</h2>
+    <ul>
+      <li>Legacy Node.js callback hell monolith</li>
+      <li>Nobody understands it, original devs are gone</li>
+      <li>Board wants modernization — without a big-bang rewrite</li>
+    </ul>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <span class="badge">02 — Approach</span>
+    <h2>Our Strategy</h2>
+    <ul>
+      <li>Strangler Fig pattern (planned)</li>
+      <li>Extract services incrementally</li>
+      <li>Monolith stays live throughout the migration</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <span class="badge">03 — Delivered</span>
+    <h2>What We Built</h2>
+    <ul>
+      <li>Challenge 1 — User stories for 3 business capabilities
+        <ul>
+          <li>Order Management, Inventory Management, Shipping Management</li>
+          <li>Given / When / Then acceptance criteria</li>
+        </ul>
+      </li>
+      <li>Challenge 2 — Realistic legacy monolith generated
+        <ul>
+          <li>Express 3, Mongoose, 6 modules</li>
+          <li>God class (OrderManager) + 3 circular dependencies</li>
+          <li>Business logic buried in pre-save hooks</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <span class="badge">04 — Architecture</span>
+    <h2>Current vs Target</h2>
+    <div class="two-col">
+      <div>
+        <div class="col-label">Current — Tangled monolith</div>
+<pre class="diagram"><span class="label">┌─────────────────────────────┐</span>
+<span class="label">│      Express 3 Monolith     │</span>
+<span class="label">├─────────────────────────────┤</span>
+<span class="label">│</span>  auth      customers        <span class="label">│</span>
+<span class="label">│</span>    ╲         ╱              <span class="label">│</span>
+<span class="label">│</span>  <span class="accent">OrderManager</span> (God class)   <span class="label">│</span>
+<span class="label">│</span>    ╱    │    ╲              <span class="label">│</span>
+<span class="label">│</span> orders ⇄ shipping           <span class="label">│</span>
+<span class="label">│</span>    ⇅       ⇅                <span class="label">│</span>
+<span class="label">│</span> inventory ⇄ reports         <span class="label">│</span>
+<span class="label">│</span>          │                  <span class="label">│</span>
+<span class="label">│</span>     <span class="muted">MongoDB (shared)</span>        <span class="label">│</span>
+<span class="label">└─────────────────────────────┘</span>
+<span class="muted">⇄ = circular dependency</span></pre>
+      </div>
+      <div>
+        <div class="col-label">Target — Strangler Fig</div>
+<pre class="diagram">         <span class="label">┌──────────────┐</span>
+         <span class="label">│   Façade /   │</span>
+         <span class="label">│   Router     │</span>
+         <span class="label">└──┬───────┬───┘</span>
+            │       │
+   <span class="accent">/orders/*</span>     <span class="muted">everything else</span>
+            │       │
+            ▼       ▼
+   <span class="label">┌──────────┐</span>  <span class="label">┌──────────────┐</span>
+   <span class="label">│  Orders  │</span>  <span class="label">│   Monolith   │</span>
+   <span class="label">│  Service │</span>  <span class="label">│   (legacy)   │</span>
+   <span class="label">│  async/  │</span>  <span class="label">│              │</span>
+   <span class="label">│  await   │</span>  <span class="label">│  shipping    │</span>
+   <span class="label">└────┬─────┘</span>  <span class="label">│  inventory   │</span>
+        │        <span class="label">│  customers   │</span>
+        │  <span class="accent">ACL</span>   <span class="label">│  auth        │</span>
+        └──────▶ <span class="label">└──────────────┘</span>
+        <span class="muted">MongoDB (shared during transition)</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <span class="badge">05 — Decisions</span>
+    <h2>Key Decisions</h2>
+    <ul>
+      <li>Chose Early Node callback hell as the legacy flavor — realistic and familiar</li>
+      <li>Strangler Fig over big-bang rewrite — incremental, reversible, low risk</li>
+      <li>Depth over breadth — Orders service first, then inventory and shipping</li>
+    </ul>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <span class="badge">06 — Roadmap</span>
+    <h2>What's Next</h2>
+    <ul>
+      <li>Challenge 3 — Decomposition plan with risk rankings</li>
+      <li>Challenge 4 — Characterization tests around the monolith</li>
+      <li>Challenge 5 — Extract Orders service</li>
+      <li>Challenge 6 — Anti-corruption layer between new service and monolith</li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <span class="badge">07 — Tooling</span>
+    <h2>How We Used Claude Code</h2>
+    <ul>
+      <li>Generated the full legacy monolith in minutes — 16 files, 6 modules, real circular deps</li>
+      <li>User stories written and formatted by Claude in Given / When / Then</li>
+      <li>ADRs and documentation produced faster with AI assistance</li>
+      <li>Most time saved: architecture planning and writing the "before" code</li>
+    </ul>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev">← Previous</button>
+  <span class="counter" id="counter">1 / 8</span>
+  <button id="next">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  let i = 0;
+
+  function show(n) {
+    slides[i].classList.remove('active');
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides[i].classList.add('active');
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  }
+
+  prev.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', () => show(i + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+
+  show(0);
+</script>
+
+</body>
+</html>
